@@ -104,7 +104,11 @@ public:
 
         // Determine the amount
         const uint8 k_level = player->GetLevel();
-        float honor_f = Acore::Honor::hk_honor_at_level_f(k_level);
+        // WHE: no honor for gray kills, and less for lower levels, as for players (Player::RewardHonor)
+        const uint8 k_grey = Acore::XP::GetGrayLevel(k_level);
+        if (v_level <= k_grey)
+            return;
+        float honor_f = std::ceil(Acore::Honor::hk_honor_at_level_f(k_level) * (v_level - k_grey) / (k_level - k_grey));
 
         // count the number of playerkills in one day
         player->ApplyModUInt32Value(PLAYER_FIELD_KILLS, 1, true);
@@ -152,13 +156,13 @@ public:
         if (GainHonorGuardOnGuardKill && killed->ToCreature()->IsGuard() && GainHonorGuardOnGuardKillAnnounce)
         {
             std::ostringstream ss;
-            ss << "You have been awarded |cff4CFF00%i |rHonor.";
+            ss << "You have been awarded |cff4CFF00{} |rHonor.";
             ChatHandler(player->GetSession()).PSendSysMessage(ss.str().c_str(), honor);
         }
         else if (GainHonorGuardOnEliteKill && killed->ToCreature()->isElite() && GainHonorGuardOnEliteKillAnnounce)
         {
             std::ostringstream ss;
-            ss << "You have been awarded |cffFF8000%i |rHonor.";
+            ss << "You have been awarded |cffFF8000{} |rHonor.";
             ChatHandler(player->GetSession()).PSendSysMessage(ss.str().c_str(), honor);
         }
     }
