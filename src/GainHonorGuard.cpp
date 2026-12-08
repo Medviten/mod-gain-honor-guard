@@ -170,9 +170,12 @@ public:
     //Reward Honor from either a Guard (creature 32768 flag) or Elite kill.
     void RewardHonor(Player* player, Creature* killed)
     {
+        // WHE: the pet-kill hook also runs for creatures' pets and totems (no player) and for player victims
+        if (!player || !killed)
+            return;
         if (!GainHonorGuardEnable || !player->IsAlive() || player->InArena() || player->HasAura(SPELL_AURA_PLAYER_INACTIVE))
             return;
-        if (!killed && killed->HasAuraType(SPELL_AURA_NO_PVP_CREDIT))
+        if (killed->HasAuraType(SPELL_AURA_NO_PVP_CREDIT))
             return;
         if ((!GainHonorGuardOnGuardKill || !killed->ToCreature()->IsGuard()) && (!GainHonorGuardOnEliteKill || !killed->ToCreature()->isElite()))
             return;
