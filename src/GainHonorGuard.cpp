@@ -236,12 +236,18 @@ public:
         return commandTable;
     }
 
-    // .honorguard on|off: whether guard and elite kills give this character honor and honorable kills
-    static bool HandleHonorGuard(ChatHandler* handler, Optional<bool> on)
+    // .honorguard on|off|status: whether guard and elite kills give this character honor and honorable kills.
+    // The WHEOptions add-on (WHE-common) matches the reply: keep its wording.
+    static bool HandleHonorGuard(ChatHandler* handler, Optional<std::string_view> argument)
     {
         Player* player = handler->GetPlayer();
-        if (on)
-            player->UpdatePlayerSetting(GainHonorGuardSettingSource, 0, *on ? 0 : 1);
+        if (argument == "on" || argument == "off")
+            player->UpdatePlayerSetting(GainHonorGuardSettingSource, 0, argument == "on" ? 0 : 1);
+        else if (argument && argument != "status")
+        {
+            handler->SendSysMessage("Usage: .honorguard on|off|status");
+            return true;
+        }
 
         handler->PSendSysMessage("Honor from guard and elite kills is {} for you.", IsOptedOut(player) ? "off" : "on");
         return true;

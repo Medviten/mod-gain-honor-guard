@@ -8,7 +8,8 @@
 
 #
 #   Enable the module? (1: true | 0: false)
-#   Players can opt out with .honorguard off (and back in with .honorguard on). The choice is kept per
+#   Players can opt out with .honorguard off (back in with .honorguard on, check with .honorguard status, or use
+#   the WHE Options add-on). The choice is kept per
 #   character, which needs EnablePlayerSettings = 1 in worldserver.conf.
 #
 
