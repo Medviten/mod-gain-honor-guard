@@ -8,6 +8,7 @@
 #include "Config.h"
 #include "Formulas.h"
 #include "Chat.h"
+#include "CommandScript.h"
 #include "Group.h"
 #include "Unit.h"
 #include "World.h"
@@ -22,6 +23,14 @@ bool GainHonorGuardOnEliteKillAnnounce = true;
 bool GainHonorRateEnable = true;
 float GainHonorRate = 1.0;
 bool SplitInGroup = false;
+
+// Players can opt out with .honorguard off; kept per character in character_settings (needs EnablePlayerSettings = 1)
+static std::string const GainHonorGuardSettingSource = "mod-gain-honor-guard";
+
+static bool IsOptedOut(Player* player)
+{
+    return player->GetPlayerSetting(GainHonorGuardSettingSource, 0).IsEnabled();
+}
 
 class GainHonorGuardConfig : public WorldScript
 {
@@ -75,7 +84,7 @@ public:
         {
             if (GainHonorGuardAnnounceModule)
             {
-                ChatHandler(player->GetSession()).SendSysMessage("This server is running the |cff4CFF00GainHonorGuard |rmodule.");
+                ChatHandler(player->GetSession()).SendSysMessage("This server is running the |cff4CFF00GainHonorGuard |rmodule. Type .honorguard off to opt out.");
             }
         }
     }
@@ -100,6 +109,9 @@ public:
 
     void AddHonorToPlayer(Player* player, Creature* killed, const int groupsize, const uint8 v_level)
     {
+        if (IsOptedOut(player))
+            return;
+
         player->UpdateHonorFields();
 
         // Determine the amount
@@ -208,8 +220,37 @@ public:
 };
 
 
+using namespace Acore::ChatCommands;
+
+class GainHonorGuardCommand : public CommandScript
+{
+public:
+    GainHonorGuardCommand() : CommandScript("GainHonorGuardCommand") {}
+
+    ChatCommandTable GetCommands() const override
+    {
+        static ChatCommandTable commandTable =
+        {
+            { "honorguard", HandleHonorGuard, SEC_PLAYER, Console::No },
+        };
+        return commandTable;
+    }
+
+    // .honorguard on|off: whether guard and elite kills give this character honor and honorable kills
+    static bool HandleHonorGuard(ChatHandler* handler, Optional<bool> on)
+    {
+        Player* player = handler->GetPlayer();
+        if (on)
+            player->UpdatePlayerSetting(GainHonorGuardSettingSource, 0, *on ? 0 : 1);
+
+        handler->PSendSysMessage("Honor from guard and elite kills is {} for you.", IsOptedOut(player) ? "off" : "on");
+        return true;
+    }
+};
+
 void AddGainHonorGuardScripts()
 {
+    new GainHonorGuardCommand();
     new GainHonorGuardConfig();
     new GainHonorGuardAnnouce();
     new GainHonorGuard();

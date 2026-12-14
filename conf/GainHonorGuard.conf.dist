@@ -8,6 +8,8 @@
 
 #
 #   Enable the module? (1: true | 0: false)
+#   Players can opt out with .honorguard off (and back in with .honorguard on). The choice is kept per
+#   character, which needs EnablePlayerSettings = 1 in worldserver.conf.
 #
 
 GainHonorGuard.Enable = 1
